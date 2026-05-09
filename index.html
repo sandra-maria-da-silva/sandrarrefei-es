@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sandra Refeições</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-orange-50 min-h-screen">
+
+  <div class="max-w-6xl mx-auto p-4 md:p-8">
+
+    <div class="bg-orange-600 text-white rounded-3xl p-8 shadow-2xl text-center">
+      <h1 class="text-5xl font-black">Sandra Refeições</h1>
+      <p class="mt-2 text-lg">Produção diária de almoço 🍛</p>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-8 mt-8">
+
+      <div class="bg-white rounded-3xl shadow-xl p-6">
+        <h2 class="text-3xl font-bold text-orange-600 mb-6">
+          Escolha os Itens
+        </h2>
+
+        <div class="mb-6">
+          <h3 class="text-xl font-bold text-gray-700 mb-3">
+            Escolha o tipo de almoço
+          </h3>
+
+          <select
+            id="tipoAlmoco"
+            class="w-full border-2 border-orange-200 rounded-2xl p-4"
+          >
+            <option>Marmita Pequena</option>
+            <option>Marmita Média</option>
+            <option>Marmita Grande</option>
+            <option>Prato Feito</option>
+          </select>
+        </div>
+
+        <div id="cardapio" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-xl p-6">
+        <h2 class="text-3xl font-bold text-orange-600 mb-6">
+          Dados do Cliente
+        </h2>
+
+        <div class="space-y-4">
+
+          <input
+            id="nome"
+            type="text"
+            placeholder="Nome do cliente"
+            class="w-full border-2 border-orange-200 rounded-2xl p-4"
+          />
+
+          <input
+            id="telefone"
+            type="tel"
+            placeholder="Telefone"
+            class="w-full border-2 border-orange-200 rounded-2xl p-4"
+          />
+
+          <select
+            id="tipo"
+            class="w-full border-2 border-orange-200 rounded-2xl p-4"
+            onchange="toggleEndereco()"
+          >
+            <option>Entrega</option>
+            <option>Retirada</option>
+          </select>
+
+          <textarea
+            id="endereco"
+            placeholder="Digite o endereço completo"
+            rows="4"
+            class="w-full border-2 border-orange-200 rounded-2xl p-4"
+          ></textarea>
+
+          <select
+            id="pagamento"
+            class="w-full border-2 border-orange-200 rounded-2xl p-4"
+          >
+            <option>Pix</option>
+            <option>Crédito</option>
+            <option>Débito</option>
+          </select>
+
+          <div class="bg-orange-50 border-2 border-orange-200 rounded-3xl p-5">
+            <h3 class="text-2xl font-bold text-orange-700 mb-4">
+              Resumo do Pedido
+            </h3>
+
+            <ul id="resumo" class="space-y-2 text-gray-700"></ul>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+
+            <button
+              onclick="enviarWhatsApp()"
+              class="bg-green-500 hover:bg-green-600 text-white font-bold p-5 rounded-2xl"
+            >
+              Enviar no WhatsApp
+            </button>
+
+            <button
+              onclick="window.print()"
+              class="bg-blue-500 hover:bg-blue-600 text-white font-bold p-5 rounded-2xl"
+            >
+              Imprimir Pedido
+            </button>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const itens = [
+      'Feijão Mulato',
+      'Feijão Preto',
+      'Feijão Macassar',
+      'Arroz',
+      'Macarrão',
+      'Legumes',
+      'Vinagrete',
+      'Purê de Batata Inglesa',
+      'Galinha Guisada',
+      'Frango na Chapa',
+      'Filé de Peixe',
+      'Cupim com Fritas',
+      'Strogonoff de Carne',
+      'Fígado Acebolado'
+    ];
+
+    const selecionados = [];
+
+    const cardapio = document.getElementById('cardapio');
+    const resumo = document.getElementById('resumo');
+
+    itens.forEach(item => {
+      const botao = document.createElement('button');
+
+      botao.innerText = item;
+
+      botao.className = 'border-2 border-orange-200 rounded-2xl p-4 font-semibold hover:bg-orange-100 transition';
+
+      botao.onclick = () => {
+
+        if (selecionados.includes(item)) {
+          const index = selecionados.indexOf(item);
+          selecionados.splice(index, 1);
+          botao.classList.remove('bg-orange-500', 'text-white');
+        } else {
+          selecionados.push(item);
+          botao.classList.add('bg-orange-500', 'text-white');
+        }
+
+        atualizarResumo();
+      };
+
+      cardapio.appendChild(botao);
+    });
+
+    function atualizarResumo() {
+      resumo.innerHTML = '';
+
+      selecionados.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'bg-white border rounded-xl p-3';
+        li.innerText = '🍽️ ' + item;
+        resumo.appendChild(li);
+      });
+    }
+
+    function toggleEndereco() {
+      const tipo = document.getElementById('tipo').value;
+      const endereco = document.getElementById('endereco');
+
+      if (tipo === 'Retirada') {
+        endereco.style.display = 'none';
+      } else {
+        endereco.style.display = 'block';
+      }
+    }
+
+    function enviarWhatsApp() {
+      const nome = document.getElementById('nome').value;
+      const telefone = document.getElementById('telefone').value;
+      const tipoAlmoco = document.getElementById('tipoAlmoco').value;
+      const tipo = document.getElementById('tipo').value;
+      const endereco = document.getElementById('endereco').value;
+      const pagamento = document.getElementById('pagamento').value;
+
+      const numeroRestaurante = '5581985427194';
+
+      let mensagem = `🍛 PEDIDO - SANDRA REFEIÇÕES
+
+`;
+      mensagem += `👤 Nome: ${nome}
+`;
+      mensagem += `📞 Telefone: ${telefone}
+`;
+      mensagem += `🍽️ Tipo de almoço: ${tipoAlmoco}
+`;
+      mensagem += `🚚 Tipo: ${tipo}
+`;
+
+      if (tipo === 'Entrega') {
+        mensagem += `📍 Endereço: ${endereco}
+`;
+      }
+
+      mensagem += `💳 Pagamento: ${pagamento}
+
+`;
+      mensagem += `🍽️ ITENS DO PEDIDO:
+`;
+
+      selecionados.forEach(item => {
+        mensagem += `- ${item}
+`;
+      });
+
+      const url = `https://wa.me/${numeroRestaurante}?text=${encodeURIComponent(mensagem)}`;
+
+      window.open(url, '_blank');
+    }
+  </script>
+
+</body>
+</html>
